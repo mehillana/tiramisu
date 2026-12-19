@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tiramisú">
+  <rect width="512" height="512" rx="112" fill="#f6efe6"/>
+  <!-- tros de tiramisú en perspectiva -->
+  <g transform="translate(0 30)">
+    <!-- cara lateral -->
+    <path d="M356 214 L436 174 L436 334 L356 374 Z" fill="#5a3522"/>
+    <path d="M356 262 L436 222 L436 246 L356 286 Z" fill="#e9dccb"/>
+    <path d="M356 318 L436 278 L436 300 L356 340 Z" fill="#e9dccb"/>
+    <!-- cara frontal: capes de crema i bescuit amb cafè -->
+    <rect x="76" y="214" width="280" height="160" fill="#7a4a2e"/>
+    <rect x="76" y="214" width="280" height="48" fill="#fffaf2"/>
+    <rect x="76" y="286" width="280" height="32" fill="#fffaf2"/>
+    <rect x="76" y="340" width="280" height="34" fill="#4a2c1c"/>
+    <!-- cara de dalt amb cacau -->
+    <path d="M76 214 L156 174 L436 174 L356 214 Z" fill="#3b2418"/>
+    <circle cx="170" cy="196" r="7" fill="#1e110a"/>
+    <circle cx="232" cy="186" r="6" fill="#1e110a"/>
+    <circle cx="290" cy="200" r="7" fill="#1e110a"/>
+    <circle cx="350" cy="186" r="6" fill="#1e110a"/>
+  </g>
+  <!-- bafarada: una IA que parla -->
+  <path d="M250 56 h170 a44 44 0 0 1 44 44 v44 a44 44 0 0 1 -44 44 h-86 l-46 40 v-40 h-38 a44 44 0 0 1 -44 -44 v-44 a44 44 0 0 1 44 -44 z" fill="#c2410c"/>
+  <circle cx="290" cy="122" r="15" fill="#fffaf2"/>
+  <circle cx="335" cy="122" r="15" fill="#fffaf2"/>
+  <circle cx="380" cy="122" r="15" fill="#fffaf2"/>
+</svg>
