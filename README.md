@@ -1,5 +1,7 @@
 # Tiramisú
 
+Una IA increïble. Meravellosa. I al teu navegador. Vols més que això? Et fots.
+
 **Convertim la IA en una <u>cosa que sembla un pastís amb alcohol i cafè</u> humana.**
 
 Tiramisú és la IA conversacional de [/mehillana](https://mehillana.cat). Parla en català, t'entén encara que escriguis amb faltes o abreviatures, i **pensa dins del teu navegador**: no hi ha cap servidor ni cap clau, i les converses no surten mai del teu dispositiu.
