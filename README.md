@@ -15,24 +15,29 @@ Tiramisú és la IA conversacional de [/mehillana](https://mehillana.cat). Parla
 - **Tons**: Natural, Breu, Com si tingués 10 anys, Amb humor o Formal.
 - **Sap quin dia és**: a cada missatge rep la data i l'hora.
 - **Veu**: dictat amb el micròfon i lectura en veu alta (si el navegador té veus en català).
-- **Tres cervells**: Ràpid (Qwen2.5 1.5B), Equilibrat (Qwen2.5 3B) i Llest (Qwen3 4B, amb l'opció «Pensa-ho bé»).
+- **Dos cervells**: Lleuger (basat en Gemma 2 2B, el recomanat) i Llest (basat en Qwen3 4B, amb l'opció «Pensa-ho bé»).
+- **Comptador d'aigua**: et diu quanta aigua hauria gastat la conversa en una IA al núvol (Tiramisú no fa servir centres de dades).
+- **Guardes contra errors típics dels models petits**: recordatori invisible perquè respongui en català i tall automàtic quan es posa a repetir línies.
 - **Sense connexió**: després de la primera descàrrega, el model queda guardat al navegador.
 
 ## Requisits
 
-Un navegador amb **WebGPU**: Chrome o Edge recents a l'ordinador, o Chrome en un Android recent. La primera vegada es descarrega el model (entre 1 i 2,5 GB aproximadament).
+Un navegador amb **WebGPU**: Chrome o Edge recents a l'ordinador, o Chrome en un Android recent. La primera vegada es descarrega el model (uns quants gigues).
 
 ## Com funciona
 
 És una web estàtica, sense compilació. El model s'executa amb [WebLLM](https://github.com/mlc-ai/web-llm) (Apache-2.0), inclòs a `vendor/` perquè l'app no depengui de cap CDN. Els pesos dels models es descarreguen de Hugging Face la primera vegada.
 
 ```
-index.html        interfície
+index.html        pàgina d'inici
+xat.html          el xat
+inici.js          animacions de la pàgina d'inici
 estil.css         estils (clar i fosc automàtic)
 app.js            lògica: converses, memòria, tons, veu
 treballador.js    fil a part on corre el model
 sw.js             permet obrir l'app sense connexió
 vendor/           WebLLM
+fonts/            Mona Sans (OFL)
 ```
 
 Per provar-la en local: `python3 -m http.server` i obrir `http://localhost:8000`.

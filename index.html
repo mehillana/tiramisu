@@ -3,118 +3,163 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Tiramisú — la IA conversacional de /mehillana</title>
-<meta name="description" content="Tiramisú és una IA conversacional en català que funciona dins del teu navegador: res surt del teu dispositiu. Convertim la IA en una cosa que sembla un pastís amb alcohol i cafè humana." />
-<meta name="theme-color" content="#f6efe6" />
+<title>Tiramisú — el model d’IA de /mehillana</title>
+<meta name="description" content="Tiramisú és el model d’IA conversacional de /mehillana: parla català, t’entén encara que escriguis amb faltes i pensa dins del teu navegador. Sense centres de dades, sense claus i sense que les converses surtin del teu dispositiu." />
+<meta name="theme-color" content="#f5f0e8" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png" />
 <link rel="icon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="manifest" href="./manifest.webmanifest" />
-<meta property="og:title" content="Tiramisú — la IA conversacional de /mehillana" />
-<meta property="og:description" content="Una IA en català que pensa dins del teu navegador. Privada, lliure i sense claus." />
+<meta property="og:title" content="Tiramisú — el model d’IA de /mehillana" />
+<meta property="og:description" content="Una IA en català que pensa a casa teva. Privada, lliure i sense centres de dades." />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="./icon-512.png" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tiramisú","applicationCategory":"UtilitiesApplication","operatingSystem":"Navegador amb WebGPU","inLanguage":"ca","description":"IA conversacional en català que funciona dins del navegador, sense servidor i sense enviar les converses enlloc.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@id":"https://mehillana.cat/#etienne","@type":"Person","name":"Etienne González Zárate","alternateName":"mehillana"},"codeRepository":"https://github.com/mehillana/tiramisu"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tiramisú","applicationCategory":"UtilitiesApplication","operatingSystem":"Navegador amb WebGPU","inLanguage":"ca","description":"Model d’IA conversacional de /mehillana que funciona dins del navegador, sense servidor i sense enviar les converses enlloc.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@id":"https://mehillana.cat/#etienne","@type":"Person","name":"Etienne González Zárate","alternateName":"mehillana"},"codeRepository":"https://github.com/mehillana/tiramisu"}</script>
+<link rel="stylesheet" href="./fonts/fonts.css" />
 <link rel="stylesheet" href="./estil.css" />
 </head>
-<body>
-<div class="app" id="app">
-  <aside class="lateral" id="lateral" aria-label="Converses">
-    <div class="lateral-cap">
-      <a class="marca" href="./" aria-label="Tiramisú, inici"><img src="./icon.svg" alt="" width="28" height="28" /><span>Tiramisú</span></a>
-      <button class="boto-icona nomes-mobil" id="tanca-lateral" aria-label="Tanca el menú">×</button>
-    </div>
-    <button class="boto-nou" id="nova">+ Conversa nova</button>
-    <nav class="llista-converses" id="converses" aria-label="Historial"></nav>
-    <div class="lateral-peu">
-      <button class="enllac-lateral" id="obre-memoria">🧠 El que recordo <span id="compta-memoria" class="xip-petit">0</span></button>
-      <button class="enllac-lateral" id="obre-ajustos">⚙️ Ajustos i model</button>
-      <p class="privacitat">🔒 Tot passa al teu dispositiu. Ni les converses ni el que recordo surten d'aquí.</p>
-    </div>
-  </aside>
+<body class="pagina-inici">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-mes" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-llibreta" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5"/></symbol>
+    <symbol id="i-ajustos" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-cadenat" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-micro" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-envia" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-atura" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-desa" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-tanca" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-copia" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+    <symbol id="i-altaveu" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-torna" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></symbol>
+    <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></symbol>
+    <symbol id="i-fulla" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19l7-7"/></symbol>
+    <symbol id="i-xarxa" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M11 7l-5 9M13 7l5 9M7 18h10"/></symbol>
+    <symbol id="i-desconnectat" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4-2.4M19 13a10 10 0 0 0-3-2M2 9.5a15 15 0 0 1 5-3M22 9.5A15 15 0 0 0 11 5.1"/><circle cx="12" cy="20" r="1"/></symbol>
+    <symbol id="i-bafarada" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-veu" viewBox="0 0 24 24"><path d="M4 12h2M8 8v8M12 5v14M16 8v8M20 11v2"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol>
+    <symbol id="i-carta" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+    <symbol id="i-paella" viewBox="0 0 24 24"><circle cx="10" cy="12" r="6"/><path d="M16 12h6"/></symbol>
+    <symbol id="i-fletxa" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-guspira" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor" stroke="none"/></symbol>
+  </defs>
+</svg>
 
-  <main class="principal">
-    <header class="barra">
-      <button class="boto-icona nomes-mobil" id="obre-lateral" aria-label="Obre el menú">☰</button>
-      <div class="estat" id="estat" role="status"><span class="punt" id="punt"></span><span id="estat-text">Model sense carregar</span></div>
-      <div class="barra-dreta">
-        <button class="boto-icona" id="exporta" title="Desa la conversa" aria-label="Desa la conversa">⤓</button>
-      </div>
-    </header>
-
-    <section class="xat" id="xat" aria-live="polite">
-      <div class="benvinguda" id="benvinguda">
-        <img src="./icon.svg" alt="" width="72" height="72" />
-        <h1>Hola! Sóc Tiramisú.</h1>
-        <p class="eslogan">Convertim la IA en una <u>cosa que sembla un pastís amb alcohol i cafè</u> humana.</p>
-        <div class="suggeriments" id="suggeriments">
-          <button data-p="Explica'm com funciona un forn solar, com si tingués deu anys.">☀️ Com funciona un forn solar?</button>
-          <button data-p="Ajuda'm a escriure un correu amable per demanar un dia lliure a la feina.">✉️ Escriu-me un correu</button>
-          <button data-p="Recorda que m'agrada el cafè sense sucre.">🧠 Recorda una cosa de mi</button>
-          <button data-p="Tinc ou, tomàquet, formatge i pa. Què puc fer per sopar en 15 minuts?">🍳 Què sopo avui?</button>
-        </div>
-      </div>
-      <div class="missatges" id="missatges"></div>
-    </section>
-
-    <div class="carrega" id="carrega" hidden>
-      <div class="carrega-cap"><strong id="carrega-titol">Preparant Tiramisú…</strong><span id="carrega-pc">0%</span></div>
-      <div class="carrega-barra"><span id="carrega-omple"></span></div>
-      <p id="carrega-text">La primera vegada es descarrega el model. Després ja el tindràs guardat i arrencarà en pocs segons, fins i tot sense connexió.</p>
-    </div>
-
-    <form class="compositor" id="compositor" autocomplete="off">
-      <div class="tons" id="tons" role="radiogroup" aria-label="Com vols que et parli">
-        <button type="button" role="radio" data-to="natural" aria-checked="true">Natural</button>
-        <button type="button" role="radio" data-to="breu" aria-checked="false">Breu</button>
-        <button type="button" role="radio" data-to="nen" aria-checked="false">Com si tingués 10 anys</button>
-        <button type="button" role="radio" data-to="humor" aria-checked="false">Amb humor</button>
-        <button type="button" role="radio" data-to="formal" aria-checked="false">Formal</button>
-        <label class="pensa" id="pensa-etiqueta" hidden><input type="checkbox" id="pensa" /> Pensa-ho bé</label>
-      </div>
-      <div class="caixa">
-        <textarea id="entrada" rows="1" placeholder="Escriu com parles: Tiramisú t'entén, encara que hi hagi faltes." aria-label="Missatge"></textarea>
-        <button type="button" class="boto-icona" id="dicta" title="Dicta amb la veu" aria-label="Dicta amb la veu">🎙️</button>
-        <button type="submit" class="boto-envia" id="envia" aria-label="Envia">↑</button>
-        <button type="button" class="boto-envia atura" id="atura" aria-label="Atura" hidden>■</button>
-      </div>
-      <p class="avis">Tiramisú pot equivocar-se. Comprova les coses importants.</p>
-    </form>
-  </main>
-</div>
-
-<dialog class="finestra" id="memoria">
-  <form method="dialog" class="finestra-cos">
-    <h2>🧠 El que recordo</h2>
-    <p class="suau">Digues «recorda que…» en qualsevol moment i ho tindré present a totes les converses. També pots dir «oblida…».</p>
-    <ul class="llista-memoria" id="llista-memoria"></ul>
-    <div class="fila"><input id="nou-record" placeholder="Afegeix una cosa a recordar" aria-label="Afegeix un record" /><button type="button" id="afegeix-record">Afegeix</button></div>
-    <div class="fila final"><button value="tanca" class="boto-primari">Fet</button></div>
-  </form>
-</dialog>
-
-<dialog class="finestra" id="ajustos">
-  <form method="dialog" class="finestra-cos">
-    <h2>⚙️ Ajustos i model</h2>
-    <p class="suau">Tria el cervell de Tiramisú. Com més gran, més bé entén, però més espai i més potència de l'ordinador necessita.</p>
-    <div class="models" id="models"></div>
-    <label class="camp">Com et dius? <span class="suau">(opcional, perquè et parli pel teu nom)</span><input id="nom-usuari" maxlength="40" /></label>
-    <label class="camp-check"><input type="checkbox" id="llegeix" /> Llegeix les respostes en veu alta</label>
-    <div class="fila final">
-      <button type="button" id="esborra-tot" class="boto-perill">Esborra converses i records</button>
-      <button value="tanca" class="boto-primari">Fet</button>
-    </div>
-  </form>
-</dialog>
-
-<div class="sense-webgpu" id="sense-webgpu" hidden>
-  <div>
-    <img src="./icon.svg" alt="" width="64" height="64" />
-    <h2>Aquest navegador encara no pot fer pensar Tiramisú</h2>
-    <p>Tiramisú funciona dins del teu dispositiu i necessita <strong>WebGPU</strong>. Prova-ho amb la darrera versió de <strong>Chrome</strong> o <strong>Edge</strong> en un ordinador, o amb Chrome en un mòbil Android recent.</p>
+<header class="cap-inici" id="cap">
+  <div class="contenidor">
+    <a class="marca" href="./"><img src="./icon.svg" alt="" width="30" height="30" /><span>Tiramisú</span></a>
+    <span class="de-mehillana">de /mehillana</span>
+    <nav aria-label="Seccions"><a href="#que-fa">Què fa</a><a href="#aigua">Aigua</a><a href="#model">El model</a><a href="#preguntes">Preguntes</a></nav>
+    <a class="boto-cta petit" href="./xat.html">Parla-hi <svg class="ic" aria-hidden="true"><use href="#i-fletxa"/></svg></a>
   </div>
-</div>
+</header>
 
-<script type="module" src="./app.js"></script>
+<main>
+  <section class="heroi">
+    <div class="contenidor">
+      <div class="revela">
+        <span class="etiqueta"><svg class="ic" aria-hidden="true"><use href="#i-guspira"/></svg>El model d’IA de /mehillana</span>
+        <h1>Una IA que pensa <em>a casa teva</em>.</h1>
+        <p class="eslogan">Convertim la IA en una <u>cosa que sembla un pastís amb alcohol i cafè</u> humana.</p>
+        <div class="botons">
+          <a class="boto-cta" href="./xat.html">Comença a parlar <svg class="ic" aria-hidden="true"><use href="#i-fletxa"/></svg></a>
+          <a class="boto-sec" href="#que-fa">Què la fa diferent</a>
+        </div>
+        <p class="nota-req">Gratuïta i de codi obert. Funciona amb Chrome o Edge recents.</p>
+      </div>
+      <div class="demo revela" aria-hidden="true">
+        <img class="demo-pastis" src="./icon.svg" alt="" />
+        <div class="demo-barra"><img src="./icon.svg" alt="" /><span>Tiramisú · Lleuger</span><span class="aigua"><svg class="ic" aria-hidden="true"><use href="#i-gota"/></svg><span>0 ml</span></span></div>
+        <div class="demo-cos" id="demo-cos"></div>
+        <div class="demo-peu"><span id="demo-escriu">Escriu com parles…</span><span class="boto-envia"><svg class="ic" aria-hidden="true"><use href="#i-envia"/></svg></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccio" id="que-fa">
+    <div class="contenidor">
+      <h2 class="revela">Fa el que fa una IA. Però a la seva manera.</h2>
+      <p class="intro revela">Té tot el que esperes d’un xat d’IA, i a més algunes coses que fan que parlar-hi sigui més natural.</p>
+      <div class="graella">
+        <article class="targeta revela"><div class="ic-gran"><svg class="ic" aria-hidden="true"><use href="#i-bafarada"/></svg></div><h3>Parla català i t’entén</h3><p>Escriu com parles: amb presses, sense accents o amb faltes. Tiramisú t’entén i no et corregeix si no li ho demanes.</p></article>
+        <article class="targeta revela"><div class="ic-gran"><svg class="ic" aria-hidden="true"><use href="#i-llibreta"/></svg></div><h3>Recorda el que li dius</h3><p>Digues «recorda que…» i ho tindrà present a totes les converses. «Oblida…» ho esborra. Tu sempre veus què recorda.</p></article>
+        <article class="targeta revela"><div class="ic-gran"><svg class="ic" aria-hidden="true"><use href="#i-cadenat"/></svg></div><h3>Privada de veritat</h3><p>Les converses i els records es queden al teu dispositiu. No hi ha cap compte, cap servidor ni cap clau.</p></article>
+        <article class="targeta revela"><div class="ic-gran"><svg class="ic" aria-hidden="true"><use href="#i-fulla"/></svg></div><h3>Més ecològica</h3><p>No fa servir centres de dades: no gasta aigua de refrigeració, i et diu quanta aigua t’has estalviat.</p></article>
+        <article class="targeta revela"><div class="ic-gran"><svg class="ic" aria-hidden="true"><use href="#i-xarxa"/></svg></div><h3>Descentralitzada</h3><p>Cada persona fa servir el seu propi aparell. No depèn de cap gran empresa ni d’un servidor que pugui caure.</p></article>
+        <article class="targeta revela"><div class="ic-gran"><svg class="ic" aria-hidden="true"><use href="#i-desconnectat"/></svg></div><h3>Funciona sense connexió</h3><p>Després de la primera descàrrega, el model queda guardat al navegador i pots parlar-hi sense internet.</p></article>
+        <article class="targeta revela"><div class="ic-gran"><svg class="ic" aria-hidden="true"><use href="#i-veu"/></svg></div><h3>Tria com et parla</h3><p>Natural, breu, com si tinguessis 10 anys, amb humor o formal. També li pots dictar amb la veu.</p></article>
+        <article class="targeta revela"><div class="ic-gran"><svg class="ic" aria-hidden="true"><use href="#i-torna"/></svg></div><h3>Com una IA de sempre</h3><p>Historial de converses, respostes en directe, aturar, tornar-ho a provar, copiar i desar en Markdown.</p></article>
+        <article class="targeta revela"><div class="ic-gran"><svg class="ic" aria-hidden="true"><use href="#i-sol"/></svg></div><h3>Sap quin dia és</h3><p>Rep la data i l’hora a cada missatge, i si li dius el teu nom, et parla pel teu nom.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccio franja aigua-seccio" id="aigua">
+    <div class="contenidor">
+      <div class="revela">
+        <h2>Quanta aigua has gastat?</h2>
+        <p class="intro">Les IA del núvol responen des de centres de dades que es refreden amb aigua. Tiramisú pensa al teu dispositiu, així que aquesta aigua no es gasta. Al xat, un comptador t’ho recorda a cada conversa.</p>
+        <p class="intro" style="margin-bottom:0">Les xifres són estimacions públiques i varien molt segons el centre de dades. El teu aparell també fa servir una mica d’electricitat, i produir-la també gasta aigua.</p>
+      </div>
+      <div class="comptador-aigua revela">
+        <label class="lliscador">Respostes <input type="range" id="n-respostes" min="10" max="500" step="10" value="100" aria-label="Nombre de respostes" /> <b id="n-text">100</b></label>
+        <div class="xifra">0<small>ml</small></div>
+        <p class="sub">d’aigua en centres de dades amb Tiramisú</p>
+        <div class="barres">
+          <div class="fila-barra"><span>Tiramisú</span><div class="pista"><span data-w="0"></span></div><b>0 ml</b></div>
+          <div class="fila-barra"><span>IA al núvol (baix)</span><div class="pista"><span id="b-baix"></span></div><b id="t-baix">26 ml</b></div>
+          <div class="fila-barra"><span>IA al núvol (alt)</span><div class="pista argila"><span id="b-alt"></span></div><b id="t-alt">1,5 l</b></div>
+        </div>
+        <p class="fonts-aigua">Baix: 0,26 ml per consulta, xifra publicada per Google per a Gemini (2025). Alt: uns 15 ml per consulta, estimació independent que inclou la refrigeració i l’electricitat.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccio model-seccio" id="model">
+    <div class="contenidor">
+      <div class="revela">
+        <h2>Tiramisú és el model de /mehillana</h2>
+        <p class="intro">L’hem construït a sobre de models oberts que es poden fer servir lliurement, amb les instruccions, la memòria i la manera de parlar de /mehillana. Funciona amb <a href="https://github.com/mlc-ai/web-llm">WebLLM</a>, que fa córrer el model amb la targeta gràfica del teu aparell.</p>
+        <p class="intro">Com que és petit, de vegades s’equivoca o no troba la paraula justa. Per això cada resposta té un botó per tornar-ho a provar, i ens ajuda molt que ens diguis què falla.</p>
+      </div>
+      <div class="cervells revela">
+        <div class="cervell recomanat"><b>Lleuger <span class="xip">Recomanat</span></b><span class="mida">≈ 1,9 GB de memòria gràfica</span><p>Basat en Gemma 2 (2B). Parla un català força bo i va bé a la majoria d’ordinadors.</p></div>
+        <div class="cervell"><b>Llest</b><span class="mida">≈ 3,4 GB de memòria gràfica</span><p>Basat en Qwen3 (4B). Raona millor i pot «pensar-s’ho bé» abans de respondre. Per a ordinadors potents.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccio franja" id="preguntes">
+    <div class="contenidor preguntes">
+      <h2 class="revela">Preguntes</h2>
+      <details><summary>És gratuïta?<svg class="ic" aria-hidden="true"><use href="#i-mes"/></svg></summary><p>Sí. No hi ha comptes, ni subscripcions, ni anuncis. El codi és obert a GitHub.</p></details>
+      <details><summary>Què necessito per fer-la servir?<svg class="ic" aria-hidden="true"><use href="#i-mes"/></svg></summary><p>Un navegador amb WebGPU: Chrome o Edge recents a l’ordinador, o Chrome en un mòbil Android recent. La primera vegada es descarrega el model (uns quants gigues), i després ja queda guardat.</p></details>
+      <details><summary>On van les meves converses?<svg class="ic" aria-hidden="true"><use href="#i-mes"/></svg></summary><p>Enlloc. Es guarden al teu navegador i el model les processa al teu aparell. Si esborres les dades del navegador, s’esborren.</p></details>
+      <details><summary>És tan bona com les IA grans?<svg class="ic" aria-hidden="true"><use href="#i-mes"/></svg></summary><p>No, i no ho volem amagar: és un model petit que corre al teu ordinador. A canvi és privada, lliure, no gasta aigua de centres de dades i és teva.</p></details>
+      <details><summary>Per què es diu Tiramisú?<svg class="ic" aria-hidden="true"><use href="#i-mes"/></svg></summary><p>Perquè té capes, porta cafè i, si està ben feta, se’n vol més.</p></details>
+    </div>
+  </section>
+
+  <section class="seccio final">
+    <div class="contenidor revela">
+      <img src="./icon.svg" alt="" width="96" height="96" />
+      <h2>Agafa una cullera.</h2>
+      <p class="eslogan">Una IA increïble. Meravellosa. I al teu navegador. Vols més que això? Et fots.</p>
+      <a class="boto-cta" href="./xat.html">Comença a parlar <svg class="ic" aria-hidden="true"><use href="#i-fletxa"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer class="peu-inici">
+  <div class="contenidor">
+    <span>Tiramisú és un projecte de <a href="https://mehillana.github.io/" id="perfil">/mehillana</a>. Programari lliure en català.</span>
+    <span><a href="https://github.com/mehillana/tiramisu">Codi font</a></span>
+  </div>
+</footer>
+
+<script src="./inici.js"></script>
 </body>
 </html>

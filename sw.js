@@ -1,6 +1,6 @@
 // Guarda la interfície per poder obrir Tiramisú sense connexió. El model el guarda la mateixa llibreria.
-const CACHE = 'tiramisu-v1';
-const FITXERS = ['./', './index.html', './estil.css', './app.js', './treballador.js', './vendor/web-llm.js', './icon.svg', './icon-32.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest'];
+const CACHE = 'tiramisu-v2';
+const FITXERS = ['./', './index.html', './xat.html', './inici.js', './fonts/fonts.css', './fonts/mona-sans-latin-wght-normal.woff2', './fonts/mona-sans-latin-ext-wght-normal.woff2', './estil.css', './app.js', './treballador.js', './vendor/web-llm.js', './icon.svg', './icon-32.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FITXERS)).then(() => self.skipWaiting()));
@@ -15,6 +15,6 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)
       .then((r) => { const copia = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copia)); return r; })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match('./index.html')))
+      .catch(() => caches.match(e.request).then((r) => r || caches.match('./xat.html')))
   );
 });

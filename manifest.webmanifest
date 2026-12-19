@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Tiramisú — IA conversacional",
+  "name": "Tiramisú — el model d’IA de /mehillana",
   "short_name": "Tiramisú",
   "description": "IA conversacional en català que pensa dins del teu navegador.",
   "lang": "ca",
-  "start_url": "./",
+  "start_url": "./xat.html",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#f6efe6",
-  "background_color": "#f6efe6",
+  "theme_color": "#f5f0e8",
+  "background_color": "#f5f0e8",
   "categories": [
     "productivity",
     "utilities"

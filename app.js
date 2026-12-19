@@ -3,9 +3,8 @@ import { CreateWebWorkerMLCEngine, hasModelInCache } from './vendor/web-llm.js';
 
 /* ---------- Models ---------- */
 const MODELS = {
-  rapid: { nom: 'Ràpid', id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', mida: '1,6 GB', desc: 'Respon de pressa i va bé a quasi tots els ordinadors.' },
-  equilibrat: { nom: 'Equilibrat', id: 'Qwen2.5-3B-Instruct-q4f16_1-MLC', mida: '2,5 GB', desc: 'Entén millor i escriu més bé en català. El recomanat.' },
-  llest: { nom: 'Llest', id: 'Qwen3-4B-q4f16_1-MLC', mida: '3,4 GB', desc: 'El que raona millor. Pot «pensar-s’ho bé» abans de respondre.', pensa: true },
+  lleuger: { nom: 'Lleuger', id: 'gemma-2-2b-it-q4f16_1-MLC', mida: '1,9 GB', desc: 'El recomanat: parla un català força bo i va bé a la majoria d’ordinadors.', sistemaAlUsuari: true },
+  llest: { nom: 'Llest', id: 'Qwen3-4B-q4f16_1-MLC', mida: '3,4 GB', desc: 'Raona millor i pot «pensar-s’ho bé» abans de respondre. Necessita un ordinador potent.', pensa: true },
 };
 let f16 = true; // si la targeta gràfica no té shader-f16 fem servir la variant q4f32
 const idModel = (k) => (f16 ? MODELS[k].id : MODELS[k].id.replace('q4f16_1', 'q4f32_1'));
@@ -26,9 +25,10 @@ function carregaEstat() {
     const e = JSON.parse(localStorage.getItem(CLAU));
     if (e && Array.isArray(e.converses)) return e;
   } catch (_) {}
-  return { converses: [], actual: null, records: [], to: 'natural', model: 'equilibrat', nom: '', llegeix: false, pensa: false };
+  return { converses: [], actual: null, records: [], to: 'natural', model: 'lleuger', nom: '', llegeix: false, pensa: false };
 }
 const estat = carregaEstat();
+if (!MODELS[estat.model]) estat.model = 'lleuger';
 function desa() {
   try { localStorage.setItem(CLAU, JSON.stringify(estat)); } catch (_) {}
 }
@@ -47,6 +47,7 @@ const el = {
 };
 
 /* ---------- Text i Markdown segur ---------- */
+const icona = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 function enLinia(s) {
   // s ja està escapat
@@ -107,7 +108,7 @@ function ordreMemoria(text) {
     const fet = m[1].replace(/[.!\s]+$/, '');
     if (!estat.records.some((r) => normal(r) === normal(fet))) estat.records.push(fet.charAt(0).toUpperCase() + fet.slice(1));
     desa(); pintaMemoria();
-    return `🧠 Ho recordaré: «${fet}»`;
+    return `Ho recordaré: «${fet}»`;
   }
   m = t.match(/^(?:si us plau,?\s*)?oblida(?:'t|-te|t)?(?:\s+(?:que|de|el|la|els|les))?\s+(.{2,})$/i);
   if (m) {
@@ -119,7 +120,7 @@ function ordreMemoria(text) {
       return !(paraules.length && coincidencies / paraules.length >= 0.6);
     });
     desa(); pintaMemoria();
-    return abans !== estat.records.length ? '🧠 Fet, ja no ho recordo.' : '🧠 No tenia res guardat sobre això.';
+    return abans !== estat.records.length ? 'Fet, ja no ho recordo.' : 'No tenia res guardat sobre això.';
   }
   return null;
 }
@@ -131,8 +132,8 @@ function instruccions() {
   const data = ara.toLocaleDateString('ca', { day: 'numeric', month: 'long', year: 'numeric' });
   const hora = ara.toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit' });
   const parts = [
-    'Ets Tiramisú, l’assistent conversacional de /mehillana, un projecte de programari lliure en català creat per l’Etienne González Zárate.',
-    'Parla sempre en un català natural, proper i correcte. Si l’usuari t’escriu en una altra llengua, respon en català tret que et demani explícitament una altra llengua.',
+    'Ets Tiramisú, el model d’IA conversacional de /mehillana, un projecte de programari lliure en català creat per l’Etienne González Zárate. Funciones sobre models oberts i corres dins del dispositiu de l’usuari, sense centres de dades.',
+    'IDIOMA: respon SEMPRE en català central estàndard, correcte i natural, com el que es parla avui a Barcelona. No facis servir mai castellà, ni català antic, ni paraules inventades. Si no saps com es diu una cosa en català, explica-la amb paraules senzilles.',
     'Entén el que l’usuari vol dir encara que escrigui amb faltes, abreviatures, sense accents o barrejant idiomes. No li corregeixis mai l’ortografia si no t’ho demana.',
     'Si una petició és ambigua, fes una sola pregunta curta per aclarir-la. Si no saps una cosa, digues-ho amb sinceritat: no t’inventis dades, xifres, cites ni enllaços.',
     'Funciones dins del navegador de l’usuari: no tens accés a internet, ni pots obrir fitxers o enllaços. Si cal informació actual, explica-ho i ajuda amb el que sàpigues.',
@@ -142,8 +143,14 @@ function instruccions() {
   if (estat.nom) parts.push(`L’usuari es diu ${estat.nom}. Pots dir-li pel nom de tant en tant, sense abusar-ne.`);
   if (estat.records.length) parts.push('Coses que l’usuari t’ha demanat que recordis (tingues-les en compte quan siguin rellevants):\n- ' + estat.records.join('\n- '));
   parts.push('Estil: ' + TONS[estat.to]);
+  parts.push('Fes frases clares i no repeteixis la mateixa idea ni la mateixa línia. Si fas una llista, que sigui curta (com a molt 8 elements) i amb quantitats realistes.');
+  parts.push('Recorda: respon només en català.');
   return parts.join('\n');
 }
+const EXEMPLE = [
+  { role: 'user', content: 'Hola! Parles català?' },
+  { role: 'assistant', content: 'Hola! Sí, és clar: parlo català i t’entenc encara que escriguis ràpid o amb faltes. En què et puc ajudar?' },
+];
 function historial(missatges) {
   // El model té una finestra de context limitada: s'hi envien els últims missatges que hi caben.
   const sortida = [];
@@ -151,12 +158,21 @@ function historial(missatges) {
   for (let i = missatges.length - 1; i >= 0; i--) {
     const m = missatges[i];
     if (m.rol === 'nota') continue;
-    const text = m.text.slice(0, 6000);
+    const text = (m.rol === 'assistant' ? separaPensament(m.text).resposta : m.text).slice(0, 6000);
     total += text.length;
-    if (total > 7000 && sortida.length) break;
+    if (total > 6500 && sortida.length) break;
     sortida.unshift({ role: m.rol, content: text });
   }
-  return [{ role: 'system', content: instruccions() }, ...sortida];
+  // Recordatori invisible a l'últim missatge: els models petits tendeixen a canviar d'idioma.
+  const ultim = sortida[sortida.length - 1];
+  if (ultim && ultim.role === 'user') ultim.content += '\n\n(Respon en català correcte.)';
+  const conversa = [...EXEMPLE, ...sortida];
+  if (MODELS[estat.model].sistemaAlUsuari) {
+    // Gemma no té rol de sistema: les instruccions van davant del primer missatge.
+    conversa[0] = { role: 'user', content: instruccions() + '\n\n' + conversa[0].content };
+    return conversa;
+  }
+  return [{ role: 'system', content: instruccions() }, ...conversa];
 }
 
 /* ---------- Motor ---------- */
@@ -223,7 +239,7 @@ function pintaConverses() {
     b.className = 'titol'; b.textContent = c.titol || 'Conversa nova';
     b.onclick = () => { estat.actual = c.id; desa(); pintaTot(); tancaMenu(); };
     const x = document.createElement('button');
-    x.className = 'esborra'; x.textContent = '×'; x.setAttribute('aria-label', 'Esborra «' + (c.titol || 'conversa') + '»');
+    x.className = 'esborra'; x.innerHTML = icona('tanca'); x.setAttribute('aria-label', 'Esborra «' + (c.titol || 'conversa') + '»');
     x.onclick = () => {
       if (!confirm('Vols esborrar aquesta conversa?')) return;
       estat.converses = estat.converses.filter((y) => y.id !== c.id);
@@ -255,10 +271,10 @@ function nodeMissatge(m, idx, total) {
   div.innerHTML = '<img class="avatar" src="./icon.svg" alt="" /><div class="cos"><div class="text"></div><div class="accions"></div></div>';
   pintaResposta(div, m.text);
   const acc = div.querySelector('.accions');
-  const boto = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; acc.appendChild(b); return b; };
-  boto('Copia', async (e) => { try { await navigator.clipboard.writeText(separaPensament(m.text).resposta); e.target.textContent = 'Copiat ✓'; setTimeout(() => (e.target.textContent = 'Copia'), 1500); } catch (_) {} });
-  if ('speechSynthesis' in window) boto('Escolta', () => llegeix(separaPensament(m.text).resposta, true));
-  if (idx === total - 1) boto('Torna-ho a provar', () => regenera());
+  const boto = (ic, t, f) => { const b = document.createElement('button'); b.type = 'button'; b.title = t; b.setAttribute('aria-label', t); b.innerHTML = icona(ic); b.onclick = () => f(b); acc.appendChild(b); return b; };
+  boto('copia', 'Copia', async (b) => { try { await navigator.clipboard.writeText(separaPensament(m.text).resposta); b.classList.add('fet'); b.title = 'Copiat'; setTimeout(() => { b.classList.remove('fet'); b.title = 'Copia'; }, 1500); } catch (_) {} });
+  if ('speechSynthesis' in window) boto('altaveu', 'Escolta', () => llegeix(separaPensament(m.text).resposta, true));
+  if (idx === total - 1) boto('torna', 'Torna-ho a provar', () => regenera());
   return div;
 }
 function pintaResposta(div, text, viu) {
@@ -276,6 +292,7 @@ function pintaMissatges() {
   const buida = !c || !c.missatges.length;
   el.benvinguda.hidden = !buida;
   if (c) c.missatges.forEach((m, i) => el.missatges.appendChild(nodeMissatge(m, i, c.missatges.length)));
+  if (typeof pintaAigua === 'function') pintaAigua();
   baixa();
 }
 function pintaMemoria() {
@@ -288,7 +305,7 @@ function pintaMemoria() {
   estat.records.forEach((r, i) => {
     const li = document.createElement('li');
     const s = document.createElement('span'); s.textContent = r;
-    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Oblida «' + r + '»');
+    const x = document.createElement('button'); x.type = 'button'; x.innerHTML = icona('tanca'); x.setAttribute('aria-label', 'Oblida «' + r + '»');
     x.onclick = () => { estat.records.splice(i, 1); desa(); pintaMemoria(); };
     li.append(s, x); el.llistaMemoria.appendChild(li);
   });
@@ -299,7 +316,7 @@ async function pintaModels() {
     const desat = await hasModelInCache(idModel(k)).catch(() => false);
     const l = document.createElement('label');
     l.className = 'model';
-    l.innerHTML = `<input type="radio" name="model" value="${k}" ${estat.model === k ? 'checked' : ''} /><span><b>${m.nom} <small>· necessita ${m.mida} de memòria gràfica</small>${desat ? '<span class="desat">✓ guardat</span>' : ''}</b><small>${m.desc}</small></span>`;
+    l.innerHTML = `<input type="radio" name="model" value="${k}" ${estat.model === k ? 'checked' : ''} /><span><b>${m.nom} <small>· necessita ${m.mida} de memòria gràfica</small>${desat ? '<span class="desat">guardat</span>' : ''}</b><small>${m.desc}</small></span>`;
     l.querySelector('input').onchange = () => { estat.model = k; desa(); actualitzaPensa(); if (motor) preparaMotor().catch(() => {}); else posaEstat(`${MODELS[k].nom} · es carregarà en escriure`); };
     el.models.appendChild(l);
   }
@@ -311,7 +328,23 @@ function actualitzaPensa() {
 function pintaTons() {
   el.tons.querySelectorAll('[data-to]').forEach((b) => b.setAttribute('aria-checked', b.dataset.to === estat.to ? 'true' : 'false'));
 }
-function pintaTot() { pintaConverses(); pintaMissatges(); pintaMemoria(); pintaTons(); actualitzaPensa(); }
+const fmt = (n) => n.toLocaleString('ca', { maximumFractionDigits: n < 10 ? 1 : 0 });
+function pintaAigua() {
+  const c = conversaActual();
+  const n = c ? c.missatges.filter((m) => m.rol === 'assistant').length : 0;
+  const min = `<b>${fmt(n * 0.26)}</b>`, max = `<b>${fmt(n * 15)}</b>`;
+  $('aigua-compara').innerHTML = n === 0
+    ? 'Quan Tiramisú et respongui, aquí veuràs quanta aigua hauria gastat la mateixa conversa amb una IA al núvol.'
+    : n === 1
+      ? `Amb una IA al núvol, l’única resposta d’aquesta conversa hauria gastat entre ${min} i ${max} ml d’aigua.`
+      : `Amb una IA al núvol, les <b>${n}</b> respostes d’aquesta conversa haurien gastat entre ${min} i ${max} ml d’aigua.`;
+}
+function pintaSalutacio() {
+  const h = new Date().getHours();
+  const s = h < 6 ? 'Bona nit' : h < 13 ? 'Bon dia' : h < 20 ? 'Bona tarda' : 'Bon vespre';
+  $('salutacio').textContent = estat.nom ? `${s}, ${estat.nom}.` : `${s}! Sóc Tiramisú.`;
+}
+function pintaTot() { pintaConverses(); pintaMissatges(); pintaMemoria(); pintaTons(); actualitzaPensa(); pintaAigua(); pintaSalutacio(); }
 function baixa() { el.xat.scrollTop = el.xat.scrollHeight; }
 
 /* ---------- Conversa ---------- */
@@ -333,18 +366,19 @@ function modeGenerant(on) {
 async function respon(c) {
   const node = document.createElement('div');
   node.className = 'msg ia';
-  node.innerHTML = '<img class="avatar" src="./icon.svg" alt="" /><div class="cos"><div class="text cursor"></div></div>';
+  node.innerHTML = '<img class="avatar" src="./icon.svg" alt="" /><div class="cos"><div class="text"><span class="pensant"><svg class="guspira" aria-hidden="true"><use href="#i-guspira"/></svg>Pensant…</span></div></div>';
   el.missatges.appendChild(node); baixa();
   let text = '';
   try {
     const m = await preparaMotor();
     modeGenerant(true);
-    const opcions = { messages: historial(c.missatges), stream: true, temperature: 0.7, top_p: 0.9, max_tokens: 1200 };
+    const opcions = { messages: historial(c.missatges), stream: true, temperature: 0.5, top_p: 0.9, max_tokens: 900, repetition_penalty: 1.12, frequency_penalty: 0.4, presence_penalty: 0.2 };
     if (MODELS[estat.model].pensa) opcions.extra_body = { enable_thinking: !!estat.pensa };
     const flux = await m.chat.completions.create(opcions);
     let ultim = 0;
     for await (const tros of flux) {
       text += tros.choices[0]?.delta?.content || '';
+      if (esRepeteix(text)) { m.interruptGenerate(); text = netejaRepeticions(text); break; }
       const ara = performance.now();
       if (ara - ultim > 50) { pintaResposta(node, text, true); baixa(); ultim = ara; }
     }
@@ -355,10 +389,35 @@ async function respon(c) {
   modeGenerant(false);
   text = text.trim() || '…';
   c.missatges.push({ rol: 'assistant', text });
+  estat.respostes = (estat.respostes || 0) + 1;
   desa();
   pintaMissatges();
   if (estat.llegeix) llegeix(separaPensament(text).resposta);
 }
+/* Si el model s'encalla repetint línies, l'aturem i traiem la part repetida */
+function esRepeteix(text) {
+  const linies = text.split('\n').map((l) => normal(l).replace(/\d+/g, '#')).filter((l) => l.length > 3);
+  if (linies.length < 8) return false;
+  const darreres = linies.slice(-14);
+  const vist = {};
+  for (const l of darreres) if ((vist[l] = (vist[l] || 0) + 1) >= 3) return true;
+  // patró «1 xilitre de …» repetit: moltes línies amb el mateix començament
+  const inicis = darreres.map((l) => l.split(' ').slice(0, 3).join(' '));
+  const compte = {};
+  return inicis.some((i) => (compte[i] = (compte[i] || 0) + 1) >= 7);
+}
+function netejaRepeticions(text) {
+  const linies = text.split('\n');
+  const fora = [];
+  const vist = new Set();
+  for (const l of linies) {
+    const k = normal(l);
+    if (k && vist.has(k)) continue;
+    vist.add(k); fora.push(l);
+  }
+  return fora.slice(0, 40).join('\n').trimEnd() + '\n\n*(He tallat la resposta perquè m’estava repetint. Torna-m’ho a preguntar d’una altra manera.)*';
+}
+
 async function envia(text) {
   text = text.trim();
   if (!text || generant) return;
@@ -438,7 +497,7 @@ $('afegeix-record').onclick = () => {
 };
 $('nou-record').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('afegeix-record').click(); } });
 $('obre-ajustos').onclick = () => { el.nom.value = estat.nom; el.llegeix.checked = estat.llegeix; pintaModels(); el.ajustos.showModal(); };
-el.nom.oninput = () => { estat.nom = el.nom.value.trim(); desa(); };
+el.nom.oninput = () => { estat.nom = el.nom.value.trim(); desa(); pintaSalutacio(); };
 el.llegeix.onchange = () => { estat.llegeix = el.llegeix.checked; desa(); };
 $('esborra-tot').onclick = () => {
   if (!confirm('S’esborraran totes les converses i tot el que recordo. Vols continuar?')) return;
@@ -453,10 +512,14 @@ $('exporta').onclick = () => {
   a.download = (c.titol || 'conversa').replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 40).trim() + '.md';
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-const tancaMenu = () => el.app.classList.remove('menu-obert');
-$('obre-lateral').onclick = () => el.app.classList.add('menu-obert');
+const aiguaInfo = $('aigua-info');
+$('aigua').onclick = (e) => { e.stopPropagation(); pintaAigua(); aiguaInfo.hidden = !aiguaInfo.hidden; };
+document.addEventListener('click', (e) => { if (!aiguaInfo.hidden && !aiguaInfo.contains(e.target)) aiguaInfo.hidden = true; });
+const tancaMenu = () => { el.app.classList.remove('menu-obert'); $('vel').hidden = true; };
+$('obre-lateral').onclick = () => { el.app.classList.add('menu-obert'); $('vel').hidden = false; };
+$('vel').onclick = tancaMenu;
 $('tanca-lateral').onclick = tancaMenu;
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tancaMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tancaMenu(); aiguaInfo.hidden = true; } });
 
 /* ---------- Arrencada ---------- */
 (async function arrenca() {
@@ -466,7 +529,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tancaMenu(
   f16 = gpu.features.has('shader-f16');
   const desat = await hasModelInCache(idModel(estat.model)).catch(() => false);
   if (desat) preparaMotor().catch(() => {}); // si ja el té, el desperta de seguida
-  else posaEstat(`${MODELS[estat.model].nom} · es descarregarà en escriure`);
+  else posaEstat(`${MODELS[estat.model].nom} · es prepararà en escriure`);
   el.entrada.focus();
 })();
 
