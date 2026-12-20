@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="manifest" href="./manifest.webmanifest" />
 <style>svg.ic{width:18px;height:18px;fill:none;stroke:currentColor}svg.guspira{width:18px;height:18px}</style>
-<link rel="stylesheet" href="./fonts/fonts.css?v=20261219c" />
-<link rel="stylesheet" href="./estil.css?v=20261219c" />
+<link rel="stylesheet" href="./fonts/fonts.css?v=20261220a" />
+<link rel="stylesheet" href="./estil.css?v=20261220a" />
 </head>
 <body class="pagina-xat">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -64,6 +64,10 @@
     <header class="barra">
       <button class="boto-icona nomes-mobil" id="obre-lateral" aria-label="Obre el menú"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <div class="estat" id="estat" role="status"><span class="punt" id="punt"></span><span id="estat-text">Model sense carregar</span></div>
+      <div class="mode" id="mode" role="radiogroup" aria-label="Mode de Tiramisú">
+        <button type="button" role="radio" data-mode="ia" aria-checked="true" title="Model d’IA dins del navegador">IA</button>
+        <button type="button" role="radio" data-mode="patrons" aria-checked="false" title="Regles i patrons: català impecable">Català perfecte</button>
+      </div>
       <div class="barra-dreta">
         <button class="aigua" id="aigua" aria-haspopup="dialog" aria-controls="aigua-info" title="Quanta aigua has gastat"><svg class="ic" aria-hidden="true"><use href="#i-gota"/></svg><span id="aigua-ml">0 ml</span></button>
         <button class="boto-icona" id="exporta" title="Desa la conversa" aria-label="Desa la conversa"><svg class="ic" aria-hidden="true"><use href="#i-desa"/></svg></button>
@@ -150,6 +154,6 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=20261219c"></script>
+<script type="module" src="./app.js?v=20261220a"></script>
 </body>
 </html>

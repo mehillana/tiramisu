@@ -240,6 +240,13 @@ u { text-decoration-color: var(--argila); text-decoration-thickness: 2px; text-u
   .compositor { padding: 4px 14px calc(10px + env(safe-area-inset-bottom)); }
 }
 
+/* Interruptor de mode (IA / català perfecte) */
+.mode { display: inline-flex; padding: 3px; border-radius: 99px; background: var(--crema); border: 1px solid var(--linia); }
+.mode button { border: 0; background: transparent; padding: 4px 12px; border-radius: 99px; font-size: 0.8rem; font-weight: 600; color: var(--suau); cursor: pointer; transition: background-color 0.25s var(--suau-in), color 0.2s, box-shadow 0.25s; white-space: nowrap; }
+.mode button[aria-checked='true'] { background: var(--paper-2); color: var(--tinta); box-shadow: 0 1px 3px rgba(58, 39, 27, 0.12); }
+.model.desactivat { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 560px) { .barra .estat { display: none; } }
+
 /* ================= Pàgina d'inici ================= */
 .pagina-inici { overflow-x: hidden; }
 .pagina-inici main, .pagina-inici header, .pagina-inici footer { position: relative; z-index: 1; }

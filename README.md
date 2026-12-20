@@ -15,7 +15,8 @@ Tiramisú és la IA conversacional de [/mehillana](https://mehillana.cat). Parla
 - **Tons**: Natural, Breu, Com si tingués 10 anys, Amb humor o Formal.
 - **Sap quin dia és**: a cada missatge rep la data i l'hora.
 - **Veu**: dictat amb el micròfon i lectura en veu alta (si el navegador té veus en català).
-- **Dos cervells**: Lleuger (basat en Gemma 2 2B, el recomanat) i Llest (basat en Qwen3 4B, amb l'opció «Pensa-ho bé»).
+- **Mode «català perfecte»**: sense IA, respon amb regles i patrons escrits a mà (`patrons.js`). Català impecable, funciona a qualsevol navegador i sense descàrregues: hora i dates, quants dies falten, càlculs, conversions, dau i cara o creu, memòria, les eines de /mehillana i els articles de Noséquè.
+- **Dos cervells d'IA**: Lleuger (basat en Gemma 2 2B, el recomanat) i Llest (basat en Qwen3 4B, amb l'opció «Pensa-ho bé»).
 - **Comptador d'aigua**: et diu quanta aigua hauria gastat la conversa en una IA al núvol (Tiramisú no fa servir centres de dades).
 - **Guardes contra errors típics dels models petits**: recordatori invisible perquè respongui en català i tall automàtic quan es posa a repetir línies.
 - **Sense connexió**: després de la primera descàrrega, el model queda guardat al navegador.
@@ -34,6 +35,7 @@ xat.html          el xat
 inici.js          animacions de la pàgina d'inici
 estil.css         estils (clar i fosc automàtic)
 app.js            lògica: converses, memòria, tons, veu
+patrons.js        mode «català perfecte» (regles i patrons)
 treballador.js    fil a part on corre el model
 sw.js             permet obrir l'app sense connexió
 vendor/           WebLLM

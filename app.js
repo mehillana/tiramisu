@@ -1,11 +1,15 @@
 // Tiramisú — IA conversacional en català que pensa dins del navegador.
 import { CreateWebWorkerMLCEngine, hasModelInCache } from './vendor/web-llm.js';
+import { responPatrons } from './patrons.js';
 
 /* ---------- Models ---------- */
 const MODELS = {
   lleuger: { nom: 'Lleuger', id: 'gemma-2-2b-it-q4f16_1-MLC', mida: '1,9 GB', desc: 'El recomanat: parla un català força bo i va bé a la majoria d’ordinadors.', sistemaAlUsuari: true },
   llest: { nom: 'Llest', id: 'Qwen3-4B-q4f16_1-MLC', mida: '3,4 GB', desc: 'Raona millor i pot «pensar-s’ho bé» abans de respondre. Necessita un ordinador potent.', pensa: true },
+  patrons: { nom: 'Català perfecte', regles: true, desc: 'Sense IA: respon amb regles i patrons escrits a mà. Català impecable, instantani i sense descàrregues, però sap fer menys coses.' },
 };
+let teGPU = true;
+const esRegles = () => !!MODELS[estat.model].regles;
 let f16 = true; // si la targeta gràfica no té shader-f16 fem servir la variant q4f32
 const idModel = (k) => (f16 ? MODELS[k].id : MODELS[k].id.replace('q4f16_1', 'q4f32_1'));
 
@@ -313,13 +317,29 @@ function pintaMemoria() {
 async function pintaModels() {
   el.models.innerHTML = '';
   for (const [k, m] of Object.entries(MODELS)) {
-    const desat = await hasModelInCache(idModel(k)).catch(() => false);
+    const desat = m.regles ? false : await hasModelInCache(idModel(k)).catch(() => false);
+    const noPot = !m.regles && !teGPU;
+    const detall = m.regles ? 'sense descàrrega' : noPot ? 'aquest navegador no el pot fer servir' : `necessita ${m.mida} de memòria gràfica`;
     const l = document.createElement('label');
-    l.className = 'model';
-    l.innerHTML = `<input type="radio" name="model" value="${k}" ${estat.model === k ? 'checked' : ''} /><span><b>${m.nom} <small>· necessita ${m.mida} de memòria gràfica</small>${desat ? '<span class="desat">guardat</span>' : ''}</b><small>${m.desc}</small></span>`;
-    l.querySelector('input').onchange = () => { estat.model = k; desa(); actualitzaPensa(); if (motor) preparaMotor().catch(() => {}); else posaEstat(`${MODELS[k].nom} · es carregarà en escriure`); };
+    l.className = 'model' + (noPot ? ' desactivat' : '');
+    l.innerHTML = `<input type="radio" name="model" value="${k}" ${estat.model === k ? 'checked' : ''} ${noPot ? 'disabled' : ''} /><span><b>${m.nom} <small>· ${detall}</small>${desat ? '<span class="desat">guardat</span>' : ''}</b><small>${m.desc}</small></span>`;
+    l.querySelector('input').onchange = () => triaModel(k);
     el.models.appendChild(l);
   }
+}
+function triaModel(k) {
+  estat.model = k;
+  if (!MODELS[k].regles) estat.ultimIA = k;
+  desa(); actualitzaPensa(); pintaMode();
+  if (MODELS[k].regles) { posaEstat('Català perfecte · a punt', 'llest'); return; }
+  if (motor) preparaMotor().catch(() => {}); else posaEstat(`${MODELS[k].nom} · es carregarà en escriure`);
+}
+function pintaMode() {
+  el.tons.hidden = esRegles(); // els tons només afecten la IA
+  document.querySelectorAll('#mode [data-mode]').forEach((b) => {
+    const on = (b.dataset.mode === 'patrons') === esRegles();
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
 }
 function actualitzaPensa() {
   el.pensaEtiqueta.hidden = !MODELS[estat.model].pensa;
@@ -361,7 +381,24 @@ function modeGenerant(on) {
   generant = on;
   el.envia.hidden = on; el.atura.hidden = !on;
   el.envia.disabled = !el.entrada.value.trim();
-  posaEstat(on ? 'Escrivint…' : `${MODELS[estat.model].nom} · a punt`, on ? 'treballa' : (motor ? 'llest' : ''));
+  posaEstat(on ? 'Escrivint…' : `${MODELS[estat.model].nom} · a punt`, on ? 'treballa' : (motor || esRegles() ? 'llest' : ''));
+}
+let aturaPatrons = false;
+async function responRegles(c, node) {
+  const ultim = [...c.missatges].reverse().find((m) => m.rol === 'user');
+  const complet = await responPatrons(ultim ? ultim.text : '', { nom: estat.nom, records: estat.records });
+  // apareix paraula a paraula, com les respostes de la IA
+  modeGenerant(true);
+  aturaPatrons = false;
+  const trossos = complet.split(/(\s+)/);
+  let text = '';
+  for (const tros of trossos) {
+    if (aturaPatrons) break;
+    text += tros;
+    pintaResposta(node, text, true); baixa();
+    if (tros.trim()) await new Promise((r) => setTimeout(r, 18));
+  }
+  return text;
 }
 async function respon(c) {
   const node = document.createElement('div');
@@ -369,6 +406,16 @@ async function respon(c) {
   node.innerHTML = '<img class="avatar" src="./icon.svg" alt="" /><div class="cos"><div class="text"><span class="pensant"><svg class="guspira" aria-hidden="true"><use href="#i-guspira"/></svg>Pensant…</span></div></div>';
   el.missatges.appendChild(node); baixa();
   let text = '';
+  if (esRegles()) {
+    await new Promise((r) => setTimeout(r, 350));
+    text = await responRegles(c, node);
+    modeGenerant(false);
+    c.missatges.push({ rol: 'assistant', text: text.trim() || '…' });
+    estat.respostes = (estat.respostes || 0) + 1;
+    desa(); pintaMissatges();
+    if (estat.llegeix) llegeix(text);
+    return;
+  }
   try {
     const m = await preparaMotor();
     modeGenerant(true);
@@ -426,7 +473,7 @@ async function envia(text) {
   desa(); pintaConverses(); pintaMissatges();
   el.entrada.value = ''; ajustaAlcada();
   const nota = ordreMemoria(text);
-  if (nota) { c.missatges.push({ rol: 'nota', text: nota }); desa(); pintaMissatges(); }
+  if (nota && !esRegles()) { c.missatges.push({ rol: 'nota', text: nota }); desa(); pintaMissatges(); }
   await respon(c);
 }
 async function regenera() {
@@ -484,7 +531,14 @@ el.entrada.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); envia(el.entrada.value); }
 });
 el.form.addEventListener('submit', (e) => { e.preventDefault(); envia(el.entrada.value); });
-el.atura.onclick = () => { if (motor) motor.interruptGenerate(); };
+el.atura.onclick = () => { aturaPatrons = true; if (motor) motor.interruptGenerate(); };
+document.querySelectorAll('#mode [data-mode]').forEach((b) => {
+  b.addEventListener('click', () => {
+    if (b.dataset.mode === 'patrons') return triaModel('patrons');
+    if (!teGPU) { notaSistema('Aquest navegador no pot fer servir el mode IA. Prova-ho amb Chrome o Edge recents.'); return; }
+    triaModel(estat.ultimIA && MODELS[estat.ultimIA] && !MODELS[estat.ultimIA].regles ? estat.ultimIA : 'lleuger');
+  });
+});
 $('suggeriments').addEventListener('click', (e) => { const b = e.target.closest('button[data-p]'); if (b) envia(b.dataset.p); });
 el.tons.addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (!b) return; estat.to = b.dataset.to; desa(); pintaTons(); });
 el.pensa.onchange = () => { estat.pensa = el.pensa.checked; desa(); };
@@ -523,10 +577,19 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tancaMen
 
 /* ---------- Arrencada ---------- */
 (async function arrenca() {
-  pintaTot(); ajustaAlcada();
+  pintaTot(); pintaMode(); ajustaAlcada();
   const gpu = navigator.gpu ? await navigator.gpu.requestAdapter().catch(() => null) : null;
-  if (!gpu) { $('sense-webgpu').hidden = false; return; }
+  if (!gpu) {
+    // Sense WebGPU no hi ha IA, però el mode de català perfecte funciona igual
+    teGPU = false;
+    if (!esRegles()) { estat.model = 'patrons'; desa(); }
+    pintaMode(); actualitzaPensa();
+    posaEstat('Català perfecte · a punt', 'llest');
+    el.entrada.focus();
+    return;
+  }
   f16 = gpu.features.has('shader-f16');
+  if (esRegles()) { posaEstat('Català perfecte · a punt', 'llest'); el.entrada.focus(); return; }
   const desat = await hasModelInCache(idModel(estat.model)).catch(() => false);
   if (desat) preparaMotor().catch(() => {}); // si ja el té, el desperta de seguida
   else posaEstat(`${MODELS[estat.model].nom} · es prepararà en escriure`);
