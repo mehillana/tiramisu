@@ -6,7 +6,7 @@ Una IA increïble. Meravellosa. I al teu navegador. Vols més que això? Et fots
 
 Tiramisú és la IA conversacional de [/mehillana](https://mehillana.github.io/mehillana/). Parla en català, t'entén encara que escriguis amb faltes o abreviatures, i **pensa dins del teu navegador**: no hi ha cap servidor ni cap clau, i les converses no surten mai del teu dispositiu.
 
-- Web: https://mehillana.github.io/tiramisu/ (al gener, també tiramisu.mehillana.cat)
+- Web: https://mehillana.github.io/tiramisu/
 
 ## Què fa
 
