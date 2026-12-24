@@ -1,5 +1,5 @@
 // Guarda la interfície per poder obrir Tiramisú sense connexió. El model el guarda la mateixa llibreria.
-const CACHE = 'tiramisu-v4';
+const CACHE = 'tiramisu-v5';
 const FITXERS = ['./', './index.html', './xat.html', './inici.js', './fonts/fonts.css', './fonts/mona-sans-latin-wght-normal.woff2', './fonts/mona-sans-latin-ext-wght-normal.woff2', './estil.css', './app.js', './patrons.js', './treballador.js', './vendor/web-llm.js', './icon.svg', './icon-32.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

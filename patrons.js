@@ -119,21 +119,23 @@ async function carregaArticles() {
 const BUIDES = new Set('el la els les un una uns unes de del dels a al als i o que qui com quan on per amb sense sobre en es em et li ho hi ens us se ja mes molt poc tant parla parlam explicam explica digues sabies saps sap coses cosa algo alguna res me te ni'.split(' '));
 async function cercaArticle(pregunta) {
   const llista = await carregaArticles();
-  const paraules = normal(pregunta).replace(/[^a-z0-9' ]/g, ' ').split(' ').map((p) => p.replace(/^[a-z]'/, '')).filter((p) => p.length > 2 && !BUIDES.has(p) && !/^\d+$/.test(p));
+  const paraules = normal(pregunta).replace(/[^a-z0-9' ]/g, ' ').split(' ').map((p) => p.replace(/^[a-z]'/, '').replace(/'[a-z]+$/, '')).filter((p) => p.length > 2 && !BUIDES.has(p) && !/^\d+$/.test(p));
   if (!paraules.length) return null;
   let millor = null, punts = 0;
   for (const a of llista) {
     const titol = normal(a.titol);
     const cos = normal((a.explicacio || []).join(' '));
-    let p = 0;
+    let p = 0, encerts = 0;
     for (const w of paraules) {
       const arrel = w.length > 5 ? w.slice(0, w.length - 1) : w;
-      if (titol.includes(arrel)) p += 3;
-      else if (cos.includes(arrel)) p += 1;
+      if (titol.includes(arrel)) { p += 3; encerts++; }
+      else if (cos.includes(arrel)) { p += 1; encerts++; }
     }
+    // Cal que hi coincideixin almenys dues paraules (o l'única que hi ha) perquè no surtin articles que no hi tenen res a veure
+    if (encerts < Math.min(2, paraules.length)) p = 0;
     if (p > punts) { punts = p; millor = a; }
   }
-  return punts >= 3 ? millor : null;
+  return punts >= 4 || (paraules.length === 1 && punts >= 3) ? millor : null;
 }
 
 /* ---------- Respostes ---------- */
@@ -170,7 +172,7 @@ export async function responPatrons(text, ctx) {
 
   // Qui és
   if (/(qui ets|que ets|com et dius|presenta't)/.test(n)) return 'Sóc **Tiramisú**, el model de /mehillana. Ara estàs fent servir el mode **català perfecte**: no és una IA, sinó un conjunt de regles i respostes escrites a mà. Per això el català sempre és correcte, tot i que sé fer menys coses. A Ajustos pots canviar al mode IA.';
-  if (/(que (saps|pots) fer|ajuda|com funciones|que fas)/.test(n))
+  if (/(que (saps|pots) fer|^ajuda[\s.!?]*$|com funciones|^que fas)/.test(n))
     return 'En el mode català perfecte puc:\n\n- dir-te l’**hora**, la **data** i quants **dies falten** per a Nadal, Sant Jordi o qualsevol data;\n- fer **càlculs** («quant és 15% de 80», «(3+4)*2»);\n- **convertir** unitats: km i milles, °C i °F, kg i lliures… i euros a pessetes;\n- **tirar un dau**, fer **cara o creu** o **triar** entre opcions;\n- **comptar** paraules d’un text;\n- **recordar** coses («recorda que…») i dir-te què recordo;\n- parlar-te de les **eines de /mehillana**;\n- explicar-te coses dels **articles de Noséquè** («parla’m del Pirineu francès»);\n- i explicar-te un **acudit**.';
 
   // Hora i data
@@ -226,9 +228,30 @@ export async function responPatrons(text, ctx) {
 
   // /mehillana i les seves eines
   if (/mehillana/.test(n) && !/(lavender|naan|ateneu|chaufa|noseque|tiramisu|farmia)/.test(n))
-    return '**/mehillana** és el projecte de programari lliure en català de l’Etienne González Zárate, fet des de Sant Cugat. Inclou Lavender, Naan, LocalTeach, Ateneu, Noséquè, Chaufa, La Conferència, Farmia i jo mateix, Tiramisú. Ara està fent el salt a un servidor propi amb el domini mehillana.cat.';
+    return '**/mehillana** és el projecte de programari lliure en català de l’Etienne González Zárate, fet des de Sant Cugat. Inclou Lavender, Naan, LocalTeach, Ateneu, Noséquè, Chaufa, La Conferència, Farmia i jo mateix, Tiramisú. Aviat tindrà també un servidor propi, una Raspberry Pi a casa.';
   for (const [clau, desc] of Object.entries(EINES)) {
     if (n.includes(clau)) return desc;
+  }
+
+  // Correus i missatges: plantilla per omplir
+  if (/(escriu|redacta|ajuda'?m a escriure|fes|prepara)[^.?!]*\b(correu|mail|e-mail|carta|missatge)/.test(n)) {
+    const motiu = /(dia lliure|festa|vacances|dilluns|dimarts|dimecres|dijous|divendres)/.test(n)
+      ? 'demanar-te un dia lliure el [dia]. Tinc la feina pendent ben organitzada i deixaré [tasca] preparada abans de marxar'
+      : '[explica aquí el motiu en una o dues frases]';
+    return `Aquí tens una proposta. Canvia el que hi ha entre claudàtors:\n\n**Assumpte:** ${/(dia lliure|festa|vacances)/.test(n) ? 'Petició d’un dia lliure' : '[assumpte]'}\n\nHola, [nom]:\n\nT’escric per ${motiu}.\n\nSi et va bé, m’ho confirmes quan puguis. Moltes gràcies!\n\nSalutacions,\n[el teu nom]\n\n*En el mode català perfecte faig servir plantilles. Per a un text fet a mida, canvia al mode IA a Ajustos.*`;
+  }
+
+  // Què sopo? Idees amb el que tens a casa
+  if (/(sopar|sopo|dinar|dino|cuinar|cuino|recepta|que (puc )?fer (per|de) (sopar|dinar|menjar))/.test(n)) {
+    const te = (x) => new RegExp('\\b' + x).test(n);
+    const idees = [];
+    if (te('ou') && te('formatge')) idees.push('**Truita de formatge** (10 min): bat dos ous, fon-hi el formatge a la paella i plega-la.');
+    if (te('pa') && te('tomaquet')) idees.push('**Pa amb tomàquet** amb el que tinguis al costat: formatge, embotit o una truita.');
+    if (te('ou') && te('tomaquet')) idees.push('**Ous remenats amb tomàquet** (10 min): sofregeix el tomàquet tallat i remena-hi els ous.');
+    if (te('pasta') || te('macarrons') || te('espaguetis')) idees.push('**Pasta** amb el que tinguis: oli, all i formatge ratllat, o tomàquet triturat.');
+    if (te('arros')) idees.push('**Arròs saltat** amb les verdures o l’ou que tinguis.');
+    if (!idees.length) idees.push('Digues-me quins ingredients tens (per exemple: «tinc ou, tomàquet i pa») i et proposo un plat ràpid.');
+    return idees.join('\n\n');
   }
 
   // Articles de Noséquè
