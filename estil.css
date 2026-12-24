@@ -255,7 +255,7 @@ u { text-decoration-color: var(--argila); text-decoration-thickness: 2px; text-u
 .cap-inici.amb-linia { border-bottom-color: var(--linia); }
 .cap-inici .contenidor { display: flex; align-items: center; gap: 18px; height: 66px; }
 .cap-inici nav { display: flex; gap: 22px; margin-left: auto; font-size: 0.92rem; }
-.cap-inici nav a { color: var(--suau); text-decoration: none; transition: color 0.2s; }
+.cap-inici nav a { display: inline-flex; align-items: center; min-height: 28px; color: var(--suau); text-decoration: none; transition: color 0.2s; }
 .cap-inici nav a:hover { color: var(--tinta); }
 .de-mehillana { font-size: 0.78rem; color: var(--tenue); font-weight: 500; margin-left: -4px; }
 .boto-cta { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 14px; background: var(--argila); color: #fff; text-decoration: none; font-weight: 650; font-size: 0.95rem; transition: background-color 0.2s, transform 0.25s var(--suau-in), box-shadow 0.25s; box-shadow: 0 6px 20px color-mix(in srgb, var(--argila) 30%, transparent); }
@@ -268,6 +268,8 @@ u { text-decoration-color: var(--argila); text-decoration-thickness: 2px; text-u
 
 .heroi { padding: 72px 0 64px; }
 .heroi .contenidor { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+.heroi .contenidor > * { min-width: 0; }
+.heroi h1 { overflow-wrap: break-word; }
 .etiqueta { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border-radius: 99px; border: 1px solid var(--linia); background: var(--paper-2); font-size: 0.8rem; color: var(--suau); font-weight: 550; }
 .etiqueta .ic { width: 14px; height: 14px; color: var(--argila); }
 .heroi h1 { margin: 20px 0 18px; font-size: clamp(2.5rem, 5.6vw, 4.1rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 780; }
@@ -314,7 +316,7 @@ u { text-decoration-color: var(--argila); text-decoration-thickness: 2px; text-u
 .barres b { font-variant-numeric: tabular-nums; }
 .fonts-aigua { margin-top: 18px; font-size: 0.76rem; color: var(--tenue); }
 .lliscador { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font-size: 0.9rem; color: var(--suau); }
-.lliscador input { flex: 1; accent-color: var(--argila); }
+.lliscador input { flex: 1; min-height: 24px; accent-color: var(--argila); }
 
 .model-seccio .contenidor { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: start; }
 .cervells { display: flex; flex-direction: column; gap: 10px; }
